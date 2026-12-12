@@ -1,0 +1,33 @@
+name: Import sprint plan to GitHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_project:
+        description: "Also create the 'CCTV Intelligence Roadmap' project board (needs PROJECT_TOKEN secret)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: import-sprint-plan
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create labels, milestones, epics and user stories
+        env:
+          GH_TOKEN: ${{ inputs.create_project && secrets.PROJECT_TOKEN || github.token }}
+        run: |
+          python script/github_import.py "${{ github.repository }}" docs/sprint-plan.md \
+            ${{ inputs.create_project && '--project' || '' }}
