@@ -29,5 +29,5 @@ jobs:
         env:
           GH_TOKEN: ${{ inputs.create_project && secrets.PROJECT_TOKEN || github.token }}
         run: |
-          python scripts/github_import.py "${{ github.repository }}" docs/sprint-plan.md \
+          python script/github_import.py "${{ github.repository }}" docs/sprint-plan.md \
             ${{ inputs.create_project && '--project' || '' }}
